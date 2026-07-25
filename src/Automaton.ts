@@ -15,8 +15,8 @@ export interface AutomatonState {
 }
 
 export class Automaton {
-  private state: AutomatonState;
-  private cycleCount: number = 0;
+  protected state: AutomatonState;
+  protected cycleCount: number = 0;
 
   constructor(
     id: string,
