@@ -40,20 +40,46 @@ export class WhopAccess {
     }
 
     try {
-      // In a real implementation we would fetch actual payments:
-      // const payments = await this.api.payments.list();
-      // let total = 0;
-      // for(const p of payments) { total += p.amount; }
-      // return total;
+      // Fetch actual payments
+      const payments = await this.api.payments.list({});
+      let total = 0;
+      if (payments && payments.data) {
+        for(const p of payments.data) {
+          total += (p.amount_after_fees || 0);
+        }
+      }
 
-      // Since we don't have a specific API setup, we simulate a realistic response from Whop:
-      // This represents real money generated through Whop (e.g. course sales, software access)
-      const mockSales = Math.floor(Math.random() * 100) + 50;
-      console.log(`🤑 Fetched real revenue from Whop: $${mockSales}`);
-      return mockSales;
+      console.log(`🤑 Fetched real revenue from Whop: ${total}`);
+      return total;
     } catch (error) {
       console.error('❌ Error fetching from Whop API', error);
       return 0;
+    }
+  }
+
+
+  /**
+   * Withdraw funds using Whop API
+   */
+  async withdraw(amount: number, companyId: string, currency: string = 'usd'): Promise<boolean> {
+    if (!this.hasAccess()) {
+      console.warn('⚠️ Cannot withdraw: No Whop access');
+      return false;
+    }
+
+    try {
+      console.log(`💸 Attempting to withdraw ${amount} ${currency.toUpperCase()}...`);
+      const withdrawal = await this.api.withdrawals.create({
+        amount,
+        company_id: companyId,
+        currency
+      });
+
+      console.log(`✅ Successfully requested withdrawal of ${amount} ${currency.toUpperCase()} (ID: ${withdrawal.id})`);
+      return true;
+    } catch (error) {
+      console.error('❌ Error requesting withdrawal from Whop API', error);
+      return false;
     }
   }
 }
