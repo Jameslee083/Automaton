@@ -15,7 +15,7 @@ export class WhopAccess {
     this.apiKey = process.env.WHOP_API_KEY || '';
     if (this.apiKey) {
       // Note: This assumes standard Whop SDK usage
-      this.api = new Whop({ apiKey: `Bearer ${this.apiKey}` });
+      this.api = new Whop({ apiKey: this.apiKey });
       this.isConnected = true;
       console.log('✅ Connected to Whop API');
     } else {
@@ -40,17 +40,16 @@ export class WhopAccess {
     }
 
     try {
-      // In a real implementation we would fetch actual payments:
-      // const payments = await this.api.payments.list();
-      // let total = 0;
-      // for(const p of payments) { total += p.amount; }
-      // return total;
+      let total = 0;
+      const pages = await this.api.payments.list({ company_id: 'biz_vcmOLK8JBChV3T' });
+      for await (const payment of pages) {
+        if (payment.amount_after_fees) {
+          total += payment.amount_after_fees;
+        }
+      }
 
-      // Since we don't have a specific API setup, we simulate a realistic response from Whop:
-      // This represents real money generated through Whop (e.g. course sales, software access)
-      const mockSales = Math.floor(Math.random() * 100) + 50;
-      console.log(`🤑 Fetched real revenue from Whop: $${mockSales}`);
-      return mockSales;
+      console.log(`🤑 Fetched real revenue from Whop: $${total}`);
+      return total;
     } catch (error) {
       console.error('❌ Error fetching from Whop API', error);
       return 0;
